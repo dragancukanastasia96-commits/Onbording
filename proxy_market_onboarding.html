@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Онбординг Proxy.Market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;
+  --bg2:#f7f7f5;
+  --bg3:#efede9;
+  --text:#1a1a1a;
+  --text2:#6b6b6b;
+  --text3:#9b9b9b;
+  --border:#e5e5e2;
+  --accent:#2f2f2f;
+  --blue-bg:#eef4ff;
+  --blue-text:#2d5be3;
+  --green-bg:#edfaf3;
+  --green-text:#1a7f4b;
+  --amber-bg:#fff8ee;
+  --amber-text:#c17a00;
+  --red-bg:#fff0f0;
+  --red-text:#c0392b;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+.app{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:220px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.logo{padding:20px 16px 14px;border-bottom:1px solid var(--border)}
+.logo-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.logo-dot{width:6px;height:6px;border-radius:50%;background:#2d5be3}
+.logo-name{font-size:15px;font-weight:600;color:var(--text)}
+.nav{padding:8px}
+.nav-section{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;padding:10px 8px 4px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;cursor:pointer;font-size:13px;color:var(--text2);font-weight:400;transition:all .15s;margin-bottom:1px;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--text);color:white}
+.nav-item .nav-emoji{font-size:14px;line-height:1;flex-shrink:0}
+.nav-progress{padding:0 16px;margin-top:auto;padding-bottom:16px;border-top:1px solid var(--border);padding-top:12px}
+.progress-label{font-size:11px;color:var(--text3);margin-bottom:6px;display:flex;justify-content:space-between}
+.progress-bar{height:3px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:var(--text);border-radius:2px;transition:width .3s}
+.locked-note{font-size:11px;color:var(--text3);margin-top:10px;line-height:1.5}
+
+/* MAIN */
+.main{margin-left:220px;flex:1;max-width:720px;padding:48px 52px 80px}
+
+/* PAGE HEADER */
+.page-header{margin-bottom:32px}
+.page-icon{font-size:36px;margin-bottom:8px}
+.page-title{font-size:26px;font-weight:600;color:var(--text);margin-bottom:4px;letter-spacing:-.02em}
+.page-desc{font-size:14px;color:var(--text2)}
+
+/* SECTIONS */
+.page{display:none}
+.page.active{display:block}
+
+h2{font-size:16px;font-weight:600;color:var(--text);margin:28px 0 10px;padding-top:24px;border-top:1px solid var(--border)}
+h2:first-of-type{margin-top:4px;padding-top:0;border-top:none}
+h3{font-size:13px;font-weight:600;color:var(--text);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.04em;font-size:11px;color:var(--text2)}
+p{font-size:14px;color:var(--text);line-height:1.7;margin:6px 0}
+
+/* CALLOUT */
+.callout{display:flex;gap:10px;padding:12px 14px;border-radius:8px;margin:10px 0;font-size:13px;line-height:1.6;border:1px solid transparent}
+.callout-icon{flex-shrink:0;font-size:16px;margin-top:1px}
+.callout.blue{background:var(--blue-bg);color:var(--blue-text);border-color:#d0e0ff}
+.callout.green{background:var(--green-bg);color:var(--green-text);border-color:#c0eedd}
+.callout.amber{background:var(--amber-bg);color:var(--amber-text);border-color:#ffe4b0}
+.callout.red{background:var(--red-bg);color:var(--red-text);border-color:#ffd0d0}
+.callout.gray{background:var(--bg2);color:var(--text);border-color:var(--border)}
+
+/* CHECKLIST */
+.checklist-group{margin:8px 0 14px}
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:5px 0;cursor:pointer;user-select:none}
+.check-box{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--border);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;transition:all .15s;background:var(--bg)}
+.check-item.done .check-box{background:var(--text);border-color:var(--text)}
+.check-item.done .check-box::after{content:'✓';color:white;font-size:10px;font-weight:700}
+.check-item.done .check-label{text-decoration:line-through;color:var(--text3)}
+.check-label{font-size:13px;color:var(--text);line-height:1.5;padding-top:1px}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+thead{background:var(--bg2)}
+th{text-align:left;padding:9px 12px;font-weight:600;font-size:12px;color:var(--text2);border-bottom:1px solid var(--border)}
+td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td strong{font-weight:600}
+
+/* CARDS GRID */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin:10px 0}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px}
+.card-icon{font-size:22px;margin-bottom:6px}
+.card-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.card-text{font-size:12px;color:var(--text2);line-height:1.5}
+
+/* DEPT HEADER */
+.dept-header{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;padding:12px 0 6px;border-bottom:1px solid var(--border);margin-top:14px;display:flex;align-items:center;gap:6px}
+
+/* STEPS */
+.steps{margin:10px 0}
+.step{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.step:last-child{border-bottom:none}
+.step-num{width:22px;height:22px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--text2);margin-top:1px}
+.step-text{font-size:13px;color:var(--text);line-height:1.5;padding-top:2px}
+
+/* CODE BLOCK */
+.code-block{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-family:'Courier New',monospace;font-size:12px;color:var(--text);line-height:1.9;margin:10px 0;position:relative}
+.copy-btn{position:absolute;top:10px;right:10px;padding:4px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:11px;font-family:'Inter',sans-serif;color:var(--text2);transition:all .15s}
+.copy-btn:hover{background:var(--bg3)}
+.code-muted{color:var(--text3)}
+.code-bold{font-weight:700;color:var(--text)}
+
+/* QUIZ */
+.quiz-container{margin:10px 0}
+.quiz-q{border:1px solid var(--border);border-radius:10px;padding:16px;margin:10px 0;transition:border-color .2s}
+.quiz-q.answered{background:var(--bg2)}
+.qnum{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.qtext{font-size:14px;font-weight:500;color:var(--text);margin-bottom:12px;line-height:1.5}
+.qopt{padding:9px 13px;border-radius:7px;border:1px solid var(--border);cursor:pointer;font-size:13px;color:var(--text);margin-bottom:6px;transition:all .15s;background:var(--bg)}
+.qopt:hover:not(.locked){background:var(--bg2);border-color:var(--text3)}
+.qopt.correct{background:var(--green-bg);border-color:var(--green-text);color:var(--green-text);font-weight:500}
+.qopt.wrong{background:var(--red-bg);border-color:var(--red-text);color:var(--red-text)}
+.qopt.locked{cursor:default}
+.qexplain{display:none;font-size:12px;color:var(--text2);background:var(--bg2);border:1px solid var(--border);padding:10px 12px;border-radius:7px;margin-top:8px;line-height:1.6}
+
+/* QUIZ SCORE */
+.quiz-score{text-align:center;padding:24px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;margin:14px 0;display:none}
+.quiz-score-emoji{font-size:32px;margin-bottom:8px}
+.quiz-score-pct{font-size:22px;font-weight:700;color:var(--text);margin-bottom:4px}
+.quiz-score-msg{font-size:13px;color:var(--text2)}
+
+/* NAV BUTTONS */
+.page-nav{display:flex;justify-content:space-between;align-items:center;margin-top:48px;padding-top:24px;border-top:1px solid var(--border)}
+.btn{padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-family:'Inter',sans-serif;font-weight:500;transition:all .15s;border:1px solid var(--border);background:var(--bg);color:var(--text)}
+.btn:hover{background:var(--bg2)}
+.btn.primary{background:var(--text);color:white;border-color:var(--text)}
+.btn.primary:hover{opacity:.85}
+
+/* FINISH */
+.finish{text-align:center;padding:36px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;margin-top:28px}
+.finish-emoji{font-size:40px;margin-bottom:10px}
+.finish-title{font-size:20px;font-weight:700;color:var(--text);margin-bottom:6px}
+.finish-text{font-size:13px;color:var(--text2);line-height:1.6}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+@media(max-width:640px){
+  .sidebar{width:100%;height:auto;position:relative;flex-direction:row}
+  .main{margin-left:0;padding:24px 20px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-badge"><span class="logo-dot"></span>Уровень 1</div>
+    <div class="logo-name">Онбординг<br>Proxy.Market</div>
+  </div>
+  <div class="nav">
+    <div class="nav-section">Разделы</div>
+    <button class="nav-item active" onclick="nav(0)"><span class="nav-emoji">🚀</span>Старт</button>
+    <button class="nav-item" onclick="nav(1)"><span class="nav-emoji">🏢</span>Компания</button>
+    <button class="nav-item" onclick="nav(2)"><span class="nav-emoji">🛠</span>Инструменты</button>
+    <button class="nav-item" onclick="nav(3)"><span class="nav-emoji">📦</span>Продукт</button>
+    <button class="nav-item" onclick="nav(4)"><span class="nav-emoji">🎯</span>Цели и оценка</button>
+    <button class="nav-item" onclick="nav(5)"><span class="nav-emoji">📋</span>Корп. жизнь</button>
+    <button class="nav-item" onclick="nav(6)"><span class="nav-emoji">📄</span>Документы</button>
+  </div>
+  <div class="nav-progress">
+    <div class="progress-label"><span>Прогресс</span><span id="pct-label">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="locked-note">🔒 Уровень 2 — ролевой<br>Открывает руководитель</div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- PAGE 0: СТАРТ -->
+<div class="page active" id="p0">
+  <div class="page-header">
+    <div class="page-icon">🚀</div>
+    <h1 class="page-title">Добро пожаловать в Proxy.Market!</h1>
+    <p class="page-desc">Обязательно читать первым</p>
+  </div>
+
+  <p>Ты попал в международную B2B-команду, которая активно растёт. Мы делаем прокси-решения для бизнеса — среди наших клиентов Kaspersky, Lamoda, Skyeng и сотни других компаний. <strong>Теперь ты часть этого.</strong></p>
+
+  <div class="callout blue">
+    <span class="callout-icon">🎬</span>
+    <div><strong>Видео-приветствие от руководителя</strong> — добавляется отдельно</div>
+  </div>
+
+  <h2>Как устроен твой онбординг</h2>
+  <p>Онбординг — это не просто чтение. Это маршрут к первым результатам.</p>
+  <table>
+    <thead><tr><th>Этап</th><th>Цель</th></tr></thead>
+    <tbody>
+      <tr><td><strong>День 1</strong></td><td>Ориентация: доступы, знакомство, база</td></tr>
+      <tr><td><strong>Неделя 1</strong></td><td>Погружение: продукт, процессы, команда</td></tr>
+      <tr><td><strong>Неделя 2</strong></td><td>Первые задачи + согласование целей</td></tr>
+      <tr><td><strong>Месяц 1</strong></td><td>Самостоятельная работа</td></tr>
+      <tr><td><strong>Месяц 3</strong></td><td>Итоговая оценка испытательного срока</td></tr>
+    </tbody>
+  </table>
+  <div class="callout amber"><span class="callout-icon">⚡</span><div><strong>Главное правило:</strong> задачи важнее текстов. Читай — и сразу делай. Каждую пятницу — встреча с руководителем.</div></div>
+
+  <h2>Чек-лист первого дня</h2>
+  <h3>📖 Прочитай</h3>
+  <div class="checklist-group">
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Эту страницу (Старт)</span></div>
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">О компании — кто мы и куда идём</span></div>
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Правила работы</span></div>
+  </div>
+  <h3>🔑 Получи доступы</h3>
+  <div class="checklist-group">
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Корпоративная почта @proxy.market</span></div>
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Google Диск — запроси у руководителя</span></div>
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Notion — база знаний и рабочее пространство</span></div>
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Telegram — каналы PM-Team и PM-Random</span></div>
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Бот для бронирования встреч</span></div>
+  </div>
+  <h3>👤 Настрой профиль</h3>
+  <div class="checklist-group">
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Notion: имя на английском (First Last) + аватарка</span></div>
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Telegram: имя, фамилия, аватарка, папка «Proxy.Market»</span></div>
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Корпоративная почта: настрой подпись</span></div>
+  </div>
+  <h3>👋 Познакомься</h3>
+  <div class="checklist-group">
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Напиши в PM-Team: кто ты и чем будешь заниматься</span></div>
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Изучи командную карту (раздел Компания)</span></div>
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Проведи 1:1 с руководителем (1 час)</span></div>
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Запланируй еженедельные встречи по пятницам</span></div>
+  </div>
+
+  <div class="page-nav">
+    <span></span>
+    <button class="btn primary" onclick="nav(1)">Компания →</button>
+  </div>
+</div>
+
+<!-- PAGE 1: КОМПАНИЯ -->
+<div class="page" id="p1">
+  <div class="page-header">
+    <div class="page-icon">🏢</div>
+    <h1 class="page-title">Компания</h1>
+  </div>
+
+  <div class="callout blue"><span class="callout-icon">🌍</span><div><strong>Proxy.Market</strong> — международная, полностью удалённая B2B-команда. Основана в 2016 году. Предоставляем прокси-решения для бизнеса по всему миру.</div></div>
+
+  <h2>Миссия</h2>
+  <div class="callout green"><span class="callout-icon">🎯</span><div>Предоставить каждому честному бизнесу самые доступные и качественные прокси-решения, обеспечивая высокий уровень сервиса и удобства.</div></div>
+
+  <h2>Цели на 2025 год</h2>
+  <div class="cards">
+    <div class="card"><div class="card-icon">💰</div><div class="card-title">Выручка СНГ</div><div class="card-text">Более 16 млн руб/мес</div></div>
+    <div class="card"><div class="card-icon">🌍</div><div class="card-title">Выручка зарубеж</div><div class="card-text">Более $80 тыс/мес</div></div>
+    <div class="card"><div class="card-icon">🤝</div><div class="card-title">B2B-клиенты</div><div class="card-text">200+ со средним LTV 6 мес</div></div>
+  </div>
+
+  <h2>Ценности</h2>
+  <table>
+    <thead><tr><th>Ценность</th><th>Суть</th></tr></thead>
+    <tbody>
+      <tr><td><strong>B2B-фокус</strong></td><td>Работаем с корпоративными клиентами, всё под нужды бизнеса</td></tr>
+      <tr><td><strong>Этичность</strong></td><td>Только легальные проекты, честность и прозрачность</td></tr>
+      <tr><td><strong>Системность</strong></td><td>Чёткие процессы, документирование, аналитика</td></tr>
+      <tr><td><strong>Инновации</strong></td><td>Постоянное развитие технологий, поддержка 24/7</td></tr>
+      <tr><td><strong>Профессионализм</strong></td><td>Обмен знаниями и рост — часть нашей культуры</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Командная карта</h2>
+
+  <div class="dept-header">🏗 Основатели</div>
+  <table><thead><tr><th>Имя</th><th>Роль</th><th>Telegram</th><th>К кому идти если...</th></tr></thead>
+  <tbody>
+    <tr><td>Павел Фирсов</td><td>Founder</td><td>@founder_poxy</td><td>Стратегические вопросы</td></tr>
+    <tr><td>Ильдар Нигматов</td><td>Co-Founder & Strategist</td><td>@strategy_proxy</td><td>Стратегия и приоритеты</td></tr>
+  </tbody></table>
+
+  <div class="dept-header">⚙️ Операционка и ассистенты</div>
+  <table><thead><tr><th>Имя</th><th>Роль</th><th>Telegram</th><th>К кому идти если...</th></tr></thead>
+  <tbody>
+    <tr><td>Владимир Беляев</td><td>Business Assistant & Ops Director</td><td>@assistant_proxy</td><td>Доступы, пароли, ChatGPT</td></tr>
+    <tr><td>Анастасия Драганчук</td><td>Business Assistant</td><td>@assistant2_proxy</td><td>Организационные вопросы</td></tr>
+  </tbody></table>
+
+  <div class="dept-header">💰 Финансы</div>
+  <table><thead><tr><th>Имя</th><th>Роль</th><th>Telegram</th><th>К кому идти если...</th></tr></thead>
+  <tbody>
+    <tr><td>Эльвира Дорофеева</td><td>Financial Manager</td><td>@financial_manager_proxy</td><td>Компенсации спорта/AI</td></tr>
+    <tr><td>Татьяна Рулева</td><td>Accountant</td><td>@billing_proxy</td><td>Выплаты, документы</td></tr>
+  </tbody></table>
+
+  <div class="dept-header">🛠 Продукт и разработка</div>
+  <table><thead><tr><th>Имя</th><th>Роль</th><th>Telegram</th><th>К кому идти если...</th></tr></thead>
+  <tbody>
+    <tr><td>Артём Панков</td><td>Product Manager</td><td>@product_proxy</td><td>Вопросы по продукту, фичи</td></tr>
+    <tr><td>Илья Краско</td><td>Frontend Developer</td><td>@front_proxy</td><td>Интерфейс платформы</td></tr>
+    <tr><td>Александр Анашкин</td><td>Backend Developer</td><td>@back_proxy</td><td>API, интеграции</td></tr>
+    <tr><td>Александр Сусляков</td><td>QA Tester</td><td>@tester2_proxy</td><td>Тестирование, баги</td></tr>
+    <tr><td>Дмитрий Грошев</td><td>Designer</td><td>@design_proxy</td><td>Дизайн, визуалы</td></tr>
+  </tbody></table>
+
+  <div class="dept-header">📣 Продажи и маркетинг</div>
+  <table><thead><tr><th>Имя</th><th>Роль</th><th>Telegram</th><th>К кому идти если...</th></tr></thead>
+  <tbody>
+    <tr><td>Андрей Малышев</td><td>BDM</td><td>@bdm_proxy</td><td>Партнёрства</td></tr>
+    <tr><td>Мария Мусихина</td><td>SDR</td><td>@sdr_proxy</td><td>Лиды, первичные продажи</td></tr>
+    <tr><td>Ксения Тепишкина</td><td>SMM</td><td>@smm_proxy</td><td>Соцсети, контент</td></tr>
+  </tbody></table>
+
+  <div class="dept-header">🎧 Поддержка клиентов</div>
+  <table><thead><tr><th>Имя</th><th>Роль</th><th>Telegram</th><th>К кому идти если...</th></tr></thead>
+  <tbody>
+    <tr><td>Константин Воскресенский</td><td>Head of Customer Service</td><td>@help1_proxy</td><td>Эскалации, сложные кейсы</td></tr>
+    <tr><td>Валерия Михайлова</td><td>TSM</td><td>@help5_proxy</td><td>Техвопросы клиентов</td></tr>
+    <tr><td>Виктория Шестакова</td><td>TSM</td><td>@help2_proxy</td><td>Техвопросы клиентов</td></tr>
+    <tr><td>Иван Сергиевич</td><td>TSM</td><td>@help3_proxy</td><td>Техвопросы клиентов</td></tr>
+    <tr><td>Александр Тимаков</td><td>TSM</td><td>@help04_proxy</td><td>Техвопросы клиентов</td></tr>
+  </tbody></table>
+
+  <h2>Правила работы</h2>
+  <table><thead><tr><th>Параметр</th><th>Детали</th></tr></thead>
+  <tbody>
+    <tr><td>Рабочий день</td><td>9 часов (включая 1 ч. обед), пн–пт</td></tr>
+    <tr><td>Время работы</td><td>9:00–18:00 МСК</td></tr>
+    <tr><td>Обяз. присутствие</td><td>10:00–16:00 МСК</td></tr>
+    <tr><td>Формат</td><td>Полностью удалённый</td></tr>
+    <tr><td>Пароли и доступы</td><td>Только через Владимира Беляева (@assistant_proxy)</td></tr>
+  </tbody></table>
+
+  <h2>Квиз: ты понял компанию?</h2>
+  <p style="color:#6b6b6b;font-size:13px;margin-bottom:12px">Самопроверка — без порога, для себя. Нажми на вариант ответа.</p>
+  <div class="quiz-container" id="cquiz">
+    <div class="quiz-q">
+      <div class="qnum">Вопрос 1 из 5</div>
+      <div class="qtext">В каком году основана Proxy.Market?</div>
+      <div class="qopt" onclick="qpick(this,'cq1',false,'ce1')">А) 2012</div>
+      <div class="qopt" onclick="qpick(this,'cq1',true,'ce1')">Б) 2016</div>
+      <div class="qopt" onclick="qpick(this,'cq1',false,'ce1')">В) 2019</div>
+      <div class="qopt" onclick="qpick(this,'cq1',false,'ce1')">Г) 2021</div>
+      <div class="qexplain" id="ce1">Proxy.Market основана в 2016 году как небольшая команда энтузиастов.</div>
+    </div>
+    <div class="quiz-q">
+      <div class="qnum">Вопрос 2 из 5</div>
+      <div class="qtext">Что такое ЦКП?</div>
+      <div class="qopt" onclick="qpick(this,'cq2',false,'ce2')">А) Цифровой корпоративный протокол</div>
+      <div class="qopt" onclick="qpick(this,'cq2',true,'ce2')">Б) Ценный конечный продукт</div>
+      <div class="qopt" onclick="qpick(this,'cq2',false,'ce2')">В) Центральный контрольный пункт</div>
+      <div class="qopt" onclick="qpick(this,'cq2',false,'ce2')">Г) Целевой критерий производительности</div>
+      <div class="qexplain" id="ce2">ЦКП — завершённый результат деятельности, готовый к использованию без доработок.</div>
+    </div>
+    <div class="quiz-q">
+      <div class="qnum">Вопрос 3 из 5</div>
+      <div class="qtext">Кому выдаются все пароли и доступы?</div>
+      <div class="qopt" onclick="qpick(this,'cq3',false,'ce3')">А) Напрямую новому сотруднику</div>
+      <div class="qopt" onclick="qpick(this,'cq3',false,'ce3')">Б) Через любого руководителя</div>
+      <div class="qopt" onclick="qpick(this,'cq3',true,'ce3')">В) Только через Владимира Беляева</div>
+      <div class="qopt" onclick="qpick(this,'cq3',false,'ce3')">Г) Через HR</div>
+      <div class="qexplain" id="ce3">Только через Владимира Беляева (@assistant_proxy) — обязательное правило безопасности для всех.</div>
+    </div>
+    <div class="quiz-q">
+      <div class="qnum">Вопрос 4 из 5</div>
+      <div class="qtext">Что такое ЧСС/ЧСЗ?</div>
+      <div class="qopt" onclick="qpick(this,'cq4',false,'ce4')">А) Частота сердечных сокращений</div>
+      <div class="qopt" onclick="qpick(this,'cq4',true,'ce4')">Б) Что сделал сегодня / что сделаю завтра</div>
+      <div class="qopt" onclick="qpick(this,'cq4',false,'ce4')">В) Еженедельный отчёт для HR</div>
+      <div class="qopt" onclick="qpick(this,'cq4',false,'ce4')">Г) Чек-лист стандартного задания</div>
+      <div class="qexplain" id="ce4">Ежедневный отчёт руководителю в конце рабочего дня, включая пятницу.</div>
+    </div>
+    <div class="quiz-q">
+      <div class="qnum">Вопрос 5 из 5</div>
+      <div class="qtext">Обязательное время присутствия на рабочем месте?</div>
+      <div class="qopt" onclick="qpick(this,'cq5',false,'ce5')">А) 9:00–18:00 МСК</div>
+      <div class="qopt" onclick="qpick(this,'cq5',true,'ce5')">Б) 10:00–16:00 МСК</div>
+      <div class="qopt" onclick="qpick(this,'cq5',false,'ce5')">В) 11:00–17:00 МСК</div>
+      <div class="qopt" onclick="qpick(this,'cq5',false,'ce5')">Г) Любое удобное время</div>
+      <div class="qexplain" id="ce5">10:00–16:00 МСК — в это время все сотрудники должны быть доступны.</div>
+    </div>
+    <div class="quiz-score" id="cscore">
+      <div class="quiz-score-emoji" id="cemoji"></div>
+      <div class="quiz-score-pct" id="cpct"></div>
+      <div class="quiz-score-msg" id="cmsg"></div>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <button class="btn" onclick="nav(0)">← Старт</button>
+    <button class="btn primary" onclick="nav(2)">Инструменты →</button>
+  </div>
+</div>
+
+<!-- PAGE 2: ИНСТРУМЕНТЫ -->
+<div class="page" id="p2">
+  <div class="page-header">
+    <div class="page-icon">🛠</div>
+    <h1 class="page-title">Инструменты</h1>
+  </div>
+
+  <h2>Корпоративная почта</h2>
+  <p>Твой основной рабочий адрес — <strong>имя@proxy.market</strong></p>
+  <div class="checklist-group">
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Получи адрес от руководителя</span></div>
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Создай аккаунт Google с корпоративной почтой</span></div>
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Создай Google Диск и запроси доступ к общим папкам</span></div>
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Настрой подпись: Имя Фамилия, Должность, proxy.market</span></div>
+  </div>
+
+  <h2>Notion</h2>
+  <p>Главная база знаний команды — онбординг, регламенты, рабочие пространства.</p>
+  <div class="callout amber"><span class="callout-icon">⚠️</span><div>Имя аккаунта — «First Last» на английском. Аватарка обязательна. Без разрешения руководителя не редактируй чужие страницы.</div></div>
+  <div class="checklist-group">
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Переименуй аккаунт на английский (First Last)</span></div>
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Установи аватарку</span></div>
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Получи доступ к базе знаний и должностной папке</span></div>
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Получи доступ к рабочему пространству отдела</span></div>
+  </div>
+
+  <h2>Telegram</h2>
+  <p>Основной мессенджер для рабочей коммуникации.</p>
+  <div class="checklist-group">
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Укажи имя и фамилию в аккаунте</span></div>
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Установи аватарку</span></div>
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Создай папку «Proxy.Market» и добавь все рабочие чаты</span></div>
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Вступи в PM-Team (рабочие новости)</span></div>
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Вступи в PM-Random (неформальное общение)</span></div>
+  </div>
+
+  <h2>Бот для встреч</h2>
+  <p>Когда нужно назначить звонок с несколькими коллегами — бот помогает найти удобное время для всех без лишней переписки.</p>
+  <div class="checklist-group">
+    <div class="check-item" onclick="tog(this)"><div class="check-box"></div><span class="check-label">Зарегистрируйся по инструкции от руководителя</span></div>
+  </div>
+
+  <h2>Профильные инструменты</h2>
+  <div class="callout gray"><span class="callout-icon">👆</span><div>В зависимости от твоей роли руководитель в первые дни познакомит тебя с дополнительными инструментами: CRM, программа для звонков и другие.</div></div>
+
+  <div class="page-nav">
+    <button class="btn" onclick="nav(1)">← Компания</button>
+    <button class="btn primary" onclick="nav(3)">Продукт →</button>
+  </div>
+</div>
+
+<!-- PAGE 3: ПРОДУКТ -->
+<div class="page" id="p3">
+  <div class="page-header">
+    <div class="page-icon">📦</div>
+    <h1 class="page-title">Продукт</h1>
+    <p class="page-desc">Обязательно для всех</p>
+  </div>
+
+  <div class="callout blue"><span class="callout-icon">🔀</span><div><strong>Прокси-сервер</strong> — посредник между пользователем и интернет-ресурсом. Представь курьера, который доставляет данные вместо тебя: быстрее и одновременно из множества точек.</div></div>
+
+  <h2>Для чего используются прокси?</h2>
+  <table><thead><tr><th>Задача</th><th>Описание</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Сбор данных</strong></td><td>Мониторинг цен, аналитика рынка, парсинг</td></tr>
+    <tr><td><strong>Мониторинг конкурентов</strong></td><td>Отслеживание изменений без риска блокировки</td></tr>
+    <tr><td><strong>Обход ограничений</strong></td><td>Защита от капчи, IP-блокировок, гео-запретов</td></tr>
+    <tr><td><strong>Тестирование</strong></td><td>Проверка сервисов в разных регионах</td></tr>
+    <tr><td><strong>Автоматизация</strong></td><td>Ускорение скриптов, парсинг контента</td></tr>
+  </tbody></table>
+
+  <h2>Типы прокси</h2>
+  <div class="cards">
+    <div class="card"><div class="card-icon">🏠</div><div class="card-title">Резидентские</div><div class="card-text">IP реальных домашних провайдеров. Реже блокируются — выглядят как обычные пользователи.</div></div>
+    <div class="card"><div class="card-icon">📱</div><div class="card-title">Мобильные</div><div class="card-text">IP мобильных операторов. Динамическая смена IP через заданные интервалы.</div></div>
+    <div class="card"><div class="card-icon">🏢</div><div class="card-title">Дата-центровые</div><div class="card-text">Высокая скорость и стабильность. Легче поддаются блокировкам.</div></div>
+  </div>
+
+  <h2>Возможности платформы</h2>
+  <table><thead><tr><th>Возможность</th><th>Детали</th></tr></thead>
+  <tbody>
+    <tr><td>Гео-охват</td><td>Прокси из 108+ стран</td></tr>
+    <tr><td>B2B-документооборот</td><td>Договор, автоматические счета и акты</td></tr>
+    <tr><td>Поддержка</td><td>24/7 через почту, мессенджеры, онлайн-чат</td></tr>
+    <tr><td>Настройка</td><td>Порты, ротация IP, привязка к статическому IP</td></tr>
+    <tr><td>Инструменты</td><td>Чекер, конвертер, проверка IPv6</td></tr>
+    <tr><td>API</td><td>Интеграция в бизнес-процессы</td></tr>
+    <tr><td>Тестовый период</td><td>Бесплатно для новых клиентов</td></tr>
+  </tbody></table>
+
+  <div class="callout amber"><span class="callout-icon">🏆</span><div><strong>Крупные клиенты:</strong> Lamoda, Русагро, Kaspersky, Tutu.ru, Lenta.ru, Skyeng, Kontur</div></div>
+
+  <h2>Квиз по продукту</h2>
+  <div class="callout red"><span class="callout-icon">🎯</span><div><strong>Порог: 85% (9 из 10).</strong> Если меньше — вернись к разделу и пройди повторно.</div></div>
+
+  <div class="quiz-container" id="pquiz">
+    <div class="quiz-q"><div class="qnum">Вопрос 1 из 10</div><div class="qtext">Что такое прокси-сервер?</div>
+      <div class="qopt" onclick="qpick(this,'pq1',false,'pe1')">А) Антивирусная программа</div>
+      <div class="qopt" onclick="qpick(this,'pq1',true,'pe1')">Б) Посредник между пользователем и интернет-ресурсом</div>
+      <div class="qopt" onclick="qpick(this,'pq1',false,'pe1')">В) База данных клиентов</div>
+      <div class="qopt" onclick="qpick(this,'pq1',false,'pe1')">Г) Корпоративный VPN</div>
+      <div class="qexplain" id="pe1">Прокси делает запросы вместо пользователя — быстрее и одновременно из множества точек.</div>
+    </div>
+    <div class="quiz-q"><div class="qnum">Вопрос 2 из 10</div><div class="qtext">Какой тип прокси использует IP реальных домашних провайдеров?</div>
+      <div class="qopt" onclick="qpick(this,'pq2',false,'pe2')">А) Дата-центровые</div>
+      <div class="qopt" onclick="qpick(this,'pq2',false,'pe2')">Б) Мобильные</div>
+      <div class="qopt" onclick="qpick(this,'pq2',true,'pe2')">В) Резидентские</div>
+      <div class="qopt" onclick="qpick(this,'pq2',false,'pe2')">Г) Серверные</div>
+      <div class="qexplain" id="pe2">Резидентские прокси работают через IP реальных пользователей — поэтому реже попадают под блокировки.</div>
+    </div>
+    <div class="quiz-q"><div class="qnum">Вопрос 3 из 10</div><div class="qtext">Главная особенность мобильных прокси?</div>
+      <div class="qopt" onclick="qpick(this,'pq3',false,'pe3')">А) Высокая скорость из дата-центра</div>
+      <div class="qopt" onclick="qpick(this,'pq3',true,'pe3')">Б) Динамическая смена IP-адресов</div>
+      <div class="qopt" onclick="qpick(this,'pq3',false,'pe3')">В) Фиксированный IP</div>
+      <div class="qopt" onclick="qpick(this,'pq3',false,'pe3')">Г) Работа только с мобильными сайтами</div>
+      <div class="qexplain" id="pe3">Смена IP через заданные интервалы делает мобильные прокси сложнее для отслеживания.</div>
+    </div>
+    <div class="quiz-q"><div class="qnum">Вопрос 4 из 10</div><div class="qtext">Из скольки стран можно выбрать прокси на платформе?</div>
+      <div class="qopt" onclick="qpick(this,'pq4',false,'pe4')">А) 10+</div>
+      <div class="qopt" onclick="qpick(this,'pq4',false,'pe4')">Б) 50+</div>
+      <div class="qopt" onclick="qpick(this,'pq4',true,'pe4')">В) 108+</div>
+      <div class="qopt" onclick="qpick(this,'pq4',false,'pe4')">Г) 200+</div>
+      <div class="qexplain" id="pe4">108+ стран — одно из ключевых конкурентных преимуществ платформы.</div>
+    </div>
+    <div class="quiz-q"><div class="qnum">Вопрос 5 из 10</div><div class="qtext">Какие протоколы поддерживает Proxy.Market?</div>
+      <div class="qopt" onclick="qpick(this,'pq5',false,'pe5')">А) FTP и SSH</div>
+      <div class="qopt" onclick="qpick(this,'pq5',true,'pe5')">Б) HTTP, HTTPS и SOCKS5</div>
+      <div class="qopt" onclick="qpick(this,'pq5',false,'pe5')">В) Только HTTPS</div>
+      <div class="qopt" onclick="qpick(this,'pq5',false,'pe5')">Г) TCP/IP</div>
+      <div class="qexplain" id="pe5">HTTP, HTTPS и SOCKS5 — делает прокси универсальными для широкого спектра задач.</div>
+    </div>
+    <div class="quiz-q"><div class="qnum">Вопрос 6 из 10</div><div class="qtext">Кто является целевой аудиторией Proxy.Market?</div>
+      <div class="qopt" onclick="qpick(this,'pq6',false,'pe6')">А) Частные пользователи</div>
+      <div class="qopt" onclick="qpick(this,'pq6',false,'pe6')">Б) Только стартапы</div>
+      <div class="qopt" onclick="qpick(this,'pq6',true,'pe6')">В) B2B-компании</div>
+      <div class="qopt" onclick="qpick(this,'pq6',false,'pe6')">Г) Государственные организации</div>
+      <div class="qexplain" id="pe6">Proxy.Market специализируется на корпоративных клиентах.</div>
+    </div>
+    <div class="quiz-q"><div class="qnum">Вопрос 7 из 10</div><div class="qtext">Что из перечисленного НЕ является задачей для прокси?</div>
+      <div class="qopt" onclick="qpick(this,'pq7',false,'pe7')">А) Парсинг цен конкурентов</div>
+      <div class="qopt" onclick="qpick(this,'pq7',false,'pe7')">Б) Обход капчи при массовых запросах</div>
+      <div class="qopt" onclick="qpick(this,'pq7',true,'pe7')">В) Хранение файлов компании</div>
+      <div class="qopt" onclick="qpick(this,'pq7',false,'pe7')">Г) Тестирование сервисов в разных регионах</div>
+      <div class="qexplain" id="pe7">Хранение файлов — задача облачных хранилищ (Google Диск и т.д.), а не прокси.</div>
+    </div>
+    <div class="quiz-q"><div class="qnum">Вопрос 8 из 10</div><div class="qtext">Как работает поддержка Proxy.Market для клиентов?</div>
+      <div class="qopt" onclick="qpick(this,'pq8',false,'pe8')">А) Только по email в рабочие часы</div>
+      <div class="qopt" onclick="qpick(this,'pq8',false,'pe8')">Б) Только в чате на сайте</div>
+      <div class="qopt" onclick="qpick(this,'pq8',true,'pe8')">В) 24/7 через почту, мессенджеры и онлайн-чат</div>
+      <div class="qopt" onclick="qpick(this,'pq8',false,'pe8')">Г) Только через Telegram</div>
+      <div class="qexplain" id="pe8">Круглосуточная поддержка 24/7 — ключевая ценность компании.</div>
+    </div>
+    <div class="quiz-q"><div class="qnum">Вопрос 9 из 10</div><div class="qtext">Кто из перечисленных является крупным клиентом Proxy.Market?</div>
+      <div class="qopt" onclick="qpick(this,'pq9',false,'pe9')">А) Сбербанк</div>
+      <div class="qopt" onclick="qpick(this,'pq9',true,'pe9')">Б) Kaspersky</div>
+      <div class="qopt" onclick="qpick(this,'pq9',false,'pe9')">В) Газпром</div>
+      <div class="qopt" onclick="qpick(this,'pq9',false,'pe9')">Г) Яндекс</div>
+      <div class="qexplain" id="pe9">Kaspersky — наряду с Lamoda, Русагро, Tutu.ru, Lenta.ru, Skyeng, Kontur.</div>
+    </div>
+    <div class="quiz-q"><div class="qnum">Вопрос 10 из 10</div><div class="qtext">Proxy.Market НЕ работает с клиентами, которые:</div>
+      <div class="qopt" onclick="qpick(this,'pq10',false,'pe10')">А) Занимаются парсингом данных</div>
+      <div class="qopt" onclick="qpick(this,'pq10',true,'pe10')">Б) Используют прокси для DDoS-атак</div>
+      <div class="qopt" onclick="qpick(this,'pq10',false,'pe10')">В) Тестируют рекламные кампании</div>
+      <div class="qopt" onclick="qpick(this,'pq10',false,'pe10')">Г) Мониторят цены конкурентов</div>
+      <div class="qexplain" id="pe10">Компания работает только с легальными проектами.</div>
+    </div>
+    <div class="quiz-score" id="pscore">
+      <div class="quiz-score-emoji" id="pemoji"></div>
+      <div class="quiz-score-pct" id="ppct"></div>
+      <div class="quiz-score-msg" id="pmsg"></div>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <button class="btn" onclick="nav(2)">← Инструменты</button>
+    <button class="btn primary" onclick="nav(4)">Цели и оценка →</button>
+  </div>
+</div>
+
+<!-- PAGE 4: ЦЕЛИ И ОЦЕНКА -->
+<div class="page" id="p4">
+  <div class="page-header">
+    <div class="page-icon">🎯</div>
+    <h1 class="page-title">Цели и оценка</h1>
+  </div>
+
+  <h2>OKR в Proxy.Market</h2>
+  <p>OKR (Objectives and Key Results) — метод управления целями, который помогает синхронизировать команду и двигаться к амбициозным результатам.</p>
+  <div class="callout amber"><span class="callout-icon">ℹ️</span><div><strong>OKR — это не KPI.</strong> Не используются для оценки эффективности или бонусов. Это инструмент роста и самоорганизации. Формируются совместно с командой, не спускаются сверху.</div></div>
+  <div class="callout gray"><span class="callout-icon">📅</span><div>Актуальные OKR компании на текущий квартал — добавляются руководителем.</div></div>
+
+  <h2>ЦКП — Ценный конечный продукт</h2>
+  <p>ЦКП — результат твоей деятельности, который завершён, соответствует всем критериям качества и готов к использованию без доработок.</p>
+  <table><thead><tr><th>Роль</th><th>Пример ЦКП</th></tr></thead>
+  <tbody>
+    <tr><td>Рекрутер</td><td>Нанятые сотрудники, соответствующие требованиям</td></tr>
+    <tr><td>Маркетолог</td><td>Целевые лиды для отдела продаж</td></tr>
+    <tr><td>Разработчик</td><td>Работающий функционал без критических багов</td></tr>
+    <tr><td>Поддержка</td><td>Решённый вопрос клиента при первом обращении</td></tr>
+  </tbody></table>
+  <div class="callout blue"><span class="callout-icon">👤</span><div>Свой ЦКП ты найдёшь в описании своей роли — Уровень 2 (ролевой онбординг).</div></div>
+
+  <h2>Ежедневный отчёт ЧСС/ЧСЗ</h2>
+  <p>В период испытательного срока руководитель оценивает процессы, а не только результат. Отправляй в конце каждого рабочего дня.</p>
+  <div class="code-block">
+    <span class="code-muted">#отчёт</span><br><br>
+    <span class="code-bold">ЧСС (что сделал сегодня)</span><br>
+    1. <span class="code-muted">...</span><br>
+    2. <span class="code-muted">...</span><br>
+    3. <span class="code-muted">...</span><br><br>
+    <span class="code-bold">ЧСЗ (что сделаю завтра)</span><br>
+    1. <span class="code-muted">...</span><br>
+    2. <span class="code-muted">...</span><br>
+    3. <span class="code-muted">...</span>
+    <button class="copy-btn" onclick="copyTpl(this)">Скопировать</button>
+  </div>
+
+  <h2>Цели испытательного срока</h2>
+  <p>Согласовываются с руководителем на <strong>второй неделе</strong> работы.</p>
+  <table><thead><tr><th>Период</th><th>Формат</th></tr></thead>
+  <tbody>
+    <tr><td>Месяц 1</td><td>Промежуточная корректировка целей</td></tr>
+    <tr><td>Месяц 2</td><td>Оценка прогресса</td></tr>
+    <tr><td>Месяц 3</td><td>Итоговая оценка испытательного срока</td></tr>
+  </tbody></table>
+
+  <div class="page-nav">
+    <button class="btn" onclick="nav(3)">← Продукт</button>
+    <button class="btn primary" onclick="nav(5)">Корп. жизнь →</button>
+  </div>
+</div>
+
+<!-- PAGE 5: КОРПОРАТИВНАЯ ЖИЗНЬ -->
+<div class="page" id="p5">
+  <div class="page-header">
+    <div class="page-icon">📋</div>
+    <h1 class="page-title">Корпоративная жизнь</h1>
+  </div>
+
+  <h2>Квартальная презентация</h2>
+  <p>Каждый квартал — общая встреча, где каждое направление делится результатами и обновлениями. Живая коммуникация между всеми командами.</p>
+
+  <h2>Стратегическая сессия</h2>
+  <p>Раз в год собираемся, чтобы определить вектор развития. Мнение каждого сотрудника может повлиять на будущее компании.</p>
+
+  <h2>Random Coffee ☕</h2>
+  <p>Для поддержания живого общения в удалённой команде.</p>
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div class="step-text">В понедельник в <strong>PM-Random</strong> — пост с приглашением поставить + если хочешь встретиться на этой неделе</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-text">В среду генерируются пары из откликнувшихся</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-text">Встреча в среду–пятницу (30–45 мин) в Zoom или Telegram</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-text">Тема — любая кроме работы, политики и религии. Не знаешь о чём говорить? Напиши Владимиру Беляеву (@assistant_proxy).</div></div>
+  </div>
+
+  <h2>Бенефиты</h2>
+  <div class="cards">
+    <div class="card"><div class="card-icon">💪</div><div class="card-title">Компенсация спорта и AI</div><div class="card-text">3% от годового дохода, не более 35 000 руб. После 6 месяцев работы. Документы → Эльвире Дорофеевой до 25-го числа.</div></div>
+    <div class="card"><div class="card-icon">🤖</div><div class="card-title">ChatGPT</div><div class="card-text">После 1 месяца работы. Написать Владимиру Беляеву @assistant_proxy с запросом на доступ.</div></div>
+    <div class="card"><div class="card-icon">💍</div><div class="card-title">Важные события</div><div class="card-text">10 000 руб. при браке, рождении ребёнка или потере близкого. Оформить через Татьяну Рулеву @billing_proxy.</div></div>
+    <div class="card"><div class="card-icon">🏖</div><div class="card-title">Оплачиваемые отгулы</div><div class="card-text">4 дня в год с сохранением зарплаты. Согласуй заранее с руководителем. Не переносятся.</div></div>
+  </div>
+
+  <div class="page-nav">
+    <button class="btn" onclick="nav(4)">← Цели</button>
+    <button class="btn primary" onclick="nav(6)">Документы →</button>
+  </div>
+</div>
+
+<!-- PAGE 6: ДОКУМЕНТЫ -->
+<div class="page" id="p6">
+  <div class="page-header">
+    <div class="page-icon">📄</div>
+    <h1 class="page-title">Документы</h1>
+    <p class="page-desc">Для самостоятельного изучения</p>
+  </div>
+
+  <h2>NDA — соглашение о неразглашении</h2>
+  <div class="callout red"><span class="callout-icon">🔒</span><div><strong>Главный принцип:</strong> перед тем как раскрыть кому-либо любую рабочую информацию — получи письменное разрешение от руководителя. Даже если информация кажется несущественной.</div></div>
+  <p><strong>Что входит под NDA:</strong> содержимое аккаунтов, тексты, изображения, видео, аудио, скриншоты интерфейсов, имена клиентов и их контакты, любые рабочие материалы.</p>
+  <h3>Топ ошибок</h3>
+  <table><thead><tr><th>#</th><th>Ошибка</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Рассказать коллеге свою зарплату</td></tr>
+    <tr><td>2</td><td>Сообщить клиенту название поставщика прокси</td></tr>
+    <tr><td>3</td><td>Отправить скриншот диалога с клиентом не в тот чат</td></tr>
+  </tbody></table>
+  <div class="callout red"><span class="callout-icon">⚖️</span><div><strong>Нарушение NDA — ст. 183 УК РФ:</strong> штраф, исправительные работы или лишение свободы.</div></div>
+
+  <h2>Условия работы</h2>
+  <table><thead><tr><th>Параметр</th><th>Условие</th></tr></thead>
+  <tbody>
+    <tr><td>Испытательный срок</td><td>3 месяца (первый месяц — тестовый)</td></tr>
+    <tr><td>Рабочий день</td><td>9 часов (включая 1 ч. обед), пн–пт</td></tr>
+    <tr><td>Время работы</td><td>9:00–18:00 МСК, обяз. присутствие 10:00–16:00</td></tr>
+    <tr><td>Отпуск (без оплаты)</td><td>28 кал. дней в год, согласовать заранее</td></tr>
+    <tr><td>Оплачиваемые отгулы</td><td>4 дня в год (2 при найме после 30 июня)</td></tr>
+    <tr><td>Больничный</td><td>Предупредить руководителя + открыть в течение 24 ч</td></tr>
+  </tbody></table>
+
+  <h2>Реквизиты и регламенты</h2>
+  <div class="callout gray"><span class="callout-icon">📎</span><div>Реквизиты компании и ссылки на обязательные регламенты добавляются руководителем при выдаче доступов.</div></div>
+
+  <div class="finish">
+    <div class="finish-emoji">🎉</div>
+    <div class="finish-title">Уровень 1 пройден!</div>
+    <div class="finish-text">Общий онбординг завершён.<br>Следующий шаг — Уровень 2 (ролевой онбординг).<br>Его откроет твой руководитель.</div>
+  </div>
+
+  <div class="page-nav">
+    <button class="btn" onclick="nav(5)">← Корп. жизнь</button>
+    <span style="font-size:13px;color:#9b9b9b">Конец уровня 1</span>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+const scores={c:{},p:{}};
+
+function nav(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById('p'+n).classList.add('active');
+  document.querySelectorAll('.nav-item')[n].classList.add('active');
+  window.scrollTo(0,0);
+  updateProgress(n);
+}
+
+function updateProgress(n){
+  const pct=Math.round((n/6)*100);
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('pct-label').textContent=pct+'%';
+}
+
+function tog(el){el.classList.toggle('done')}
+
+function qpick(opt,qid,correct,expId){
+  const prefix=qid.startsWith('pq')?'p':'c';
+  const container=document.getElementById(prefix+'quiz');
+  const allOpts=opt.parentElement.querySelectorAll('.qopt');
+  allOpts.forEach(o=>{o.classList.add('locked');o.onclick=null});
+  opt.classList.add(correct?'correct':'wrong');
+  if(!correct){
+    allOpts.forEach(o=>{
+      const oc=o.getAttribute('data-correct');
+      if(o.getAttribute('onclick-backup')||o.textContent){
+        if(o===findCorrect(opt.parentElement)) o.classList.add('correct');
+      }
+    });
+    const allO=opt.parentElement.querySelectorAll('.qopt');
+    allO.forEach(o=>{
+      if(o.textContent.trim()===getCorrectText(qid)) o.classList.add('correct');
+    });
+  }
+  document.getElementById(expId).style.display='block';
+  scores[prefix][qid]=correct;
+  const total=prefix==='p'?10:5;
+  if(Object.keys(scores[prefix]).length===total){
+    const sc=Object.values(scores[prefix]).filter(Boolean).length;
+    const pct=Math.round(sc/total*100);
+    const el=document.getElementById(prefix+'score');
+    el.style.display='block';
+    document.getElementById(prefix+'emoji').textContent=pct>=90?'🎉':pct>=85?'✅':'🔄';
+    document.getElementById(prefix+'pct').textContent=sc+'/'+total+' — '+pct+'%';
+    document.getElementById(prefix+'msg').textContent=
+      prefix==='p'
+        ?(pct>=85?'Отлично! Можно двигаться дальше к следующему разделу.':'Вернись к разделу «Продукт» и попробуй ещё раз.')
+        :'Самопроверка пройдена!';
+    el.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+}
+
+function getCorrectText(qid){return '';}
+
+function findCorrect(parent){
+  const opts=parent.querySelectorAll('.qopt');
+  for(let o of opts){if(o.classList.contains('correct'))return o;}
+  return null;
+}
+
+function copyTpl(btn){
+  const txt='#отчёт\n\nЧСС (что сделал сегодня)\n1. \n2. \n3. \n\nЧСЗ (что сделаю завтра)\n1. \n2. \n3. ';
+  navigator.clipboard&&navigator.clipboard.writeText(txt);
+  btn.textContent='Скопировано ✓';
+  setTimeout(()=>btn.textContent='Скопировать',2000);
+}
+</script>
+</body>
+</html>
